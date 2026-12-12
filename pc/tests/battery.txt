@@ -1,0 +1,16 @@
+# Battery: header icon on USB and on battery, the Battery page's two views, Battery last in the cycle
+1:snap b1-home-usb
+1.5:page 6
+2:u
+2.5:snap b2-battery-usb
+3:battmv 4150
+14:snap b3-battery-now
+14.5:l
+15:snap b4-battery-health
+15.5:u
+16:snap b5-home-after-battery
+16.5:battmv 3700
+27:snap b6-home-37v
+27.5:battmv 3450
+38:snap b7-home-low
+38.5:quit

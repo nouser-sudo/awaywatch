@@ -1,0 +1,74 @@
+# AwayWatch PC smoke test: seconds:command (serial commands, plus snap/press/quit)
+0.5:snap 01-boot
+6:snap 02-first-alert
+6.5:status
+7:U
+8:home
+8.5:snap 03-home-nearby
+9:l
+9.5:snap 04-home-latest
+10:l
+10.5:snap 05-home-board
+11:open Detect
+12:snap 06-detect
+12.5:l
+13:snap 07-detect-2nd
+13.5:L
+14:snap 08-card
+14.5:l
+15:l
+15.5:l
+16:l
+16.5:snap 09-card-ignore
+17:u
+17.5:snap 10-card-ignore-confirm
+18:u
+19:snap 11-after-ignore
+19.5:open Alert settings
+20:snap 12-alert-settings
+20.5:open Lock
+21:snap 13-lock-settings
+21.5:u
+22:l
+22.3:u
+22.6:l
+22.9:u
+23.2:l
+23.5:u
+23.8:snap 14-pin-entry
+24.1:l
+24.4:u
+24.7:l
+25:u
+25.3:l
+25.6:u
+25.9:l
+26.2:u
+26.5:l
+26.8:u
+27.5:snap 15-pin-set
+28:inject 3
+29:snap 16-inject-card
+29.5:U
+30:open Lock
+30.5:L
+31:L
+32:u
+33:snap 17-locked
+33.3:u
+33.6:u
+33.9:u
+34.2:u
+35:snap 18-wrong-pin
+35.5:l
+35.8:u
+36.1:l
+36.4:u
+36.7:l
+37:u
+37.3:l
+37.6:u
+38.5:snap 19-unlocked
+39:menu
+39.5:snap 20-menu
+40:quit

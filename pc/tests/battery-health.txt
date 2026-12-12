@@ -1,0 +1,12 @@
+# Battery health over two full-charge runs (run with --virtual-clock): 3 h, then 2.5 h -> about 83%
+2:battmv 4150
+3600:battmv 3900
+10800:battmv 3550
+10830:battmv 0
+10900:battmv 4120
+16300:battmv 3800
+19900:battmv 3550
+19930:page 7
+19935:l
+19937:snap h1-health
+19940:quit

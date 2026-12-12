@@ -1,0 +1,109 @@
+1.0:open Lock & privacy
+2.2:snap all-Lock___privacy
+2.5:open Berry catch
+3.7:snap all-Berry_catch
+4.0:open Bluetooth
+5.2:snap all-Bluetooth
+5.5:open Brickfall
+6.7:snap all-Brickfall
+7.0:open Hidden cameras
+8.2:snap all-Hidden_cameras
+8.5:open Cave flyer
+9.7:snap all-Cave_flyer
+10.0:open Channel planner
+11.2:snap all-Channel_planner
+11.5:open Clock
+12.7:snap all-Clock
+13.0:open Timer
+14.2:snap all-Timer
+14.5:open Stopwatch
+15.7:snap all-Stopwatch
+16.0:open Focus timer
+17.2:snap all-Focus_timer
+17.5:open Attack watch
+18.7:snap all-Attack_watch
+19.0:open Root Delve
+20.2:snap all-Root_Delve
+20.5:open Detect
+21.7:snap all-Detect
+22.0:open Alert settings
+23.2:snap all-Alert_settings
+23.5:open Duel
+24.7:snap all-Duel
+25.0:open Finder
+26.2:snap all-Finder
+26.5:open Sprig's garden
+27.7:snap all-Sprig_s_garden
+28.0:open Device history
+29.2:snap all-Device_history
+29.5:open Home
+30.7:snap all-Home
+31.0:open Fake hotspots
+32.2:snap all-Fake_hotspots
+32.5:open Moon hopper
+33.7:snap all-Moon_hopper
+34.0:open Lantern dive
+35.2:snap all-Lantern_dive
+35.5:open Seed mill
+36.7:snap all-Seed_mill
+37.0:open Moss tiles
+38.2:snap all-Moss_tiles
+38.5:open My network
+39.7:snap all-My_network
+40.0:open Rally Bot
+41.2:snap all-Rally_Bot
+41.5:open Pebble tower
+42.7:snap all-Pebble_tower
+43.0:open Sprig (pet)
+44.2:snap all-Sprig__pet_
+44.5:open iPhone
+45.7:snap all-iPhone
+46.0:open Leak watch
+47.2:snap all-Leak_watch
+47.5:open Quick draw
+48.7:snap all-Quick_draw
+49.0:open Radar
+50.2:snap all-Radar
+50.5:open Radio City Idle
+51.7:snap all-Radio_City_Idle
+52.0:open Rhythm tap
+53.2:snap all-Rhythm_tap
+53.5:open Router defense
+54.7:snap all-Router_defense
+55.0:open Radio safari
+56.2:snap all-Radio_safari
+56.5:open Security log
+57.7:snap all-Security_log
+58.0:open Settings
+59.2:snap all-Settings
+59.5:open About
+60.7:snap all-About
+61.0:open Starfence
+62.2:snap all-Starfence
+62.5:open Signal hunt
+63.7:snap all-Signal_hunt
+64.0:open Seed sling
+65.2:snap all-Seed_sling
+65.5:open Snake
+66.7:snap all-Snake
+67.0:open Stacker
+68.2:snap all-Stacker
+68.5:open Channel surfer
+69.7:snap all-Channel_surfer
+70.0:open Field sweeper
+71.2:snap all-Field_sweeper
+71.5:open Battery
+72.7:snap all-Battery
+73.0:open Flashlight
+74.2:snap all-Flashlight
+74.5:open Dice & coin
+75.7:snap all-Dice___coin
+76.0:open Tower drop
+77.2:snap all-Tower_drop
+77.5:open Tracker detector
+78.7:snap all-Tracker_detector
+79.0:open Signal walker
+80.2:snap all-Signal_walker
+80.5:open WiFi
+81.7:snap all-WiFi
+82.0:quit

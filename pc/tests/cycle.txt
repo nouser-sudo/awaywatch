@@ -1,0 +1,33 @@
+# The main-page cycle: upper tap = next main page, hold upper = menu, menu hold = back
+1:snap c1-start
+1.5:u
+2:snap c2
+2.5:u
+3:snap c3
+3.5:u
+4:snap c4
+4.5:u
+5:snap c5
+5.5:u
+6:snap c6
+6.5:u
+7:snap c7-wrapped
+7.5:u
+8:U
+8.5:snap c8-menu
+9:U
+9.5:snap c9-back
+10:open Settings
+10.5:l
+10.8:l
+11.1:l
+11.4:l
+11.7:l
+12:snap c10-settings
+12.3:u
+12.6:snap c11-wifi-off
+13:home
+13.3:u
+13.6:u
+14:snap c12-skips-wifi
+14.5:quit

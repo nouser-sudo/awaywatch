@@ -1,0 +1,161 @@
+// PC version: the mbedTLS calls the firmware uses. SHA-256 through Windows'
+// bcrypt, base64 and single-block AES-128 in plain C++.
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <bcrypt.h>
+#include <mbedtls/aes.h>
+#include <mbedtls/base64.h>
+#include <mbedtls/sha256.h>
+#include <cstring>
+
+// ---------------- SHA-256 ----------------
+
+void mbedtls_sha256_init(mbedtls_sha256_context *c) { memset(c, 0, sizeof *c); }
+int mbedtls_sha256_starts_ret(mbedtls_sha256_context *c, int) {
+  BCRYPT_ALG_HANDLE alg = nullptr;
+  BCRYPT_HASH_HANDLE h = nullptr;
+  if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0) != 0) return -1;
+  if (BCryptCreateHash(alg, &h, c->obj, sizeof c->obj, nullptr, 0, 0) != 0) {
+    BCryptCloseAlgorithmProvider(alg, 0);
+    return -1;
+  }
+  c->alg = alg;
+  c->hash = h;
+  return 0;
+}
+int mbedtls_sha256_update_ret(mbedtls_sha256_context *c, const unsigned char *in, size_t n) {
+  return c->hash && BCryptHashData((BCRYPT_HASH_HANDLE)c->hash, (PUCHAR)in, (ULONG)n, 0) == 0 ? 0 : -1;
+}
+int mbedtls_sha256_finish_ret(mbedtls_sha256_context *c, unsigned char out[32]) {
+  return c->hash && BCryptFinishHash((BCRYPT_HASH_HANDLE)c->hash, out, 32, 0) == 0 ? 0 : -1;
+}
+void mbedtls_sha256_free(mbedtls_sha256_context *c) {
+  if (c->hash) BCryptDestroyHash((BCRYPT_HASH_HANDLE)c->hash);
+  if (c->alg) BCryptCloseAlgorithmProvider((BCRYPT_ALG_HANDLE)c->alg, 0);
+  c->hash = c->alg = nullptr;
+}
+
+// ---------------- base64 ----------------
+
+namespace {
+const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+int b64val(unsigned char c) {
+  if (c >= 'A' && c <= 'Z') return c - 'A';
+  if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+  if (c >= '0' && c <= '9') return c - '0' + 52;
+  if (c == '+') return 62;
+  if (c == '/') return 63;
+  return -1;
+}
+}  // namespace
+
+int mbedtls_base64_encode(unsigned char *dst, size_t dlen, size_t *olen, const unsigned char *src, size_t slen) {
+  size_t need = (slen + 2) / 3 * 4;
+  *olen = need + 1;
+  if (!dst || dlen < need + 1) return MBEDTLS_ERR_BASE64_BUFFER_TOO_SMALL;
+  size_t o = 0;
+  for (size_t i = 0; i < slen; i += 3) {
+    uint32_t v = src[i] << 16 | (i + 1 < slen ? src[i + 1] << 8 : 0) | (i + 2 < slen ? src[i + 2] : 0);
+    dst[o++] = B64[(v >> 18) & 63];
+    dst[o++] = B64[(v >> 12) & 63];
+    dst[o++] = i + 1 < slen ? B64[(v >> 6) & 63] : '=';
+    dst[o++] = i + 2 < slen ? B64[v & 63] : '=';
+  }
+  dst[o] = 0;
+  *olen = o;
+  return 0;
+}
+
+int mbedtls_base64_decode(unsigned char *dst, size_t dlen, size_t *olen, const unsigned char *src, size_t slen) {
+  size_t n = 0, pad = 0;
+  for (size_t i = 0; i < slen; i++) {
+    if (src[i] == '\r' || src[i] == '\n' || src[i] == ' ') continue;
+    if (src[i] == '=') pad++;
+    else if (b64val(src[i]) < 0 || pad) return MBEDTLS_ERR_BASE64_INVALID_CHARACTER;
+    n++;
+  }
+  if (n % 4 || pad > 2) return MBEDTLS_ERR_BASE64_INVALID_CHARACTER;
+  size_t need = n / 4 * 3 - pad;
+  *olen = need;
+  if (!dst || dlen < need) return MBEDTLS_ERR_BASE64_BUFFER_TOO_SMALL;
+  uint32_t acc = 0;
+  int bits = 0;
+  size_t o = 0;
+  for (size_t i = 0; i < slen; i++) {
+    int v = b64val(src[i]);
+    if (v < 0) continue;
+    acc = acc << 6 | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      if (o < need) dst[o++] = (unsigned char)(acc >> bits);
+    }
+  }
+  *olen = o;
+  return 0;
+}
+
+// ---------------- AES-128 (encrypt, one block) ----------------
+
+namespace {
+const uint8_t SBOX[256] = {
+    0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76, 0xca, 0x82, 0xc9,
+    0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0, 0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f,
+    0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15, 0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07,
+    0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75, 0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3,
+    0x29, 0xe3, 0x2f, 0x84, 0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58,
+    0xcf, 0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8, 0x51, 0xa3,
+    0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2, 0xcd, 0x0c, 0x13, 0xec, 0x5f,
+    0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73, 0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88,
+    0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb, 0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac,
+    0x62, 0x91, 0x95, 0xe4, 0x79, 0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a,
+    0xae, 0x08, 0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a, 0x70,
+    0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e, 0xe1, 0xf8, 0x98, 0x11,
+    0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf, 0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42,
+    0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16};
+uint8_t xtime(uint8_t x) { return (uint8_t)((x << 1) ^ ((x & 0x80) ? 0x1b : 0)); }
+}  // namespace
+
+void mbedtls_aes_init(mbedtls_aes_context *c) { memset(c, 0, sizeof *c); }
+
+int mbedtls_aes_setkey_enc(mbedtls_aes_context *c, const unsigned char *key, unsigned keybits) {
+  if (keybits != 128) return -1;
+  uint8_t *w = (uint8_t *)c->rk;  // 176 bytes of round keys
+  memcpy(w, key, 16);
+  uint8_t rcon = 1;
+  for (int i = 16; i < 176; i += 4) {
+    uint8_t t[4] = {w[i - 4], w[i - 3], w[i - 2], w[i - 1]};
+    if (i % 16 == 0) {
+      uint8_t u = t[0];
+      t[0] = SBOX[t[1]] ^ rcon;
+      t[1] = SBOX[t[2]];
+      t[2] = SBOX[t[3]];
+      t[3] = SBOX[u];
+      rcon = xtime(rcon);
+    }
+    for (int k = 0; k < 4; k++) w[i + k] = w[i - 16 + k] ^ t[k];
+  }
+  return 0;
+}
+
+int mbedtls_aes_crypt_ecb(mbedtls_aes_context *c, int mode, const unsigned char in[16], unsigned char out[16]) {
+  if (mode != MBEDTLS_AES_ENCRYPT) return -1;
+  const uint8_t *rk = (const uint8_t *)c->rk;
+  uint8_t s[16];
+  for (int i = 0; i < 16; i++) s[i] = in[i] ^ rk[i];
+  for (int round = 1; round <= 10; round++) {
+    uint8_t t[16];
+    for (int i = 0; i < 16; i++) t[i] = SBOX[s[(i + 4 * (i % 4)) % 16]];  // SubBytes + ShiftRows
+    if (round < 10)
+      for (int col = 0; col < 4; col++) {  // MixColumns
+        uint8_t *p = t + col * 4, a0 = p[0], a1 = p[1], a2 = p[2], a3 = p[3], all = a0 ^ a1 ^ a2 ^ a3;
+        p[0] ^= all ^ xtime(a0 ^ a1);
+        p[1] ^= all ^ xtime(a1 ^ a2);
+        p[2] ^= all ^ xtime(a2 ^ a3);
+        p[3] ^= all ^ xtime(a3 ^ a0);
+      }
+    for (int i = 0; i < 16; i++) s[i] = t[i] ^ rk[round * 16 + i];
+  }
+  memcpy(out, s, 16);
+  return 0;
+}

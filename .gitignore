@@ -1,0 +1,5 @@
+# Optional WiFi details. Never commit them.
+firmware/AwayWatch/awaywatch_config.h
+# Build output
+firmware/build/
+pc/build/

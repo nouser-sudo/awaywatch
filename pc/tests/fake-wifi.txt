@@ -1,0 +1,5 @@
+# test access points: address|name|rssi|MHz|auth
+00:25:df:11:22:33|AXON-EVIDENCE|-60|2437|WPA2
+de:ad:be:ef:de:ad||-70|2412|OPEN
+2a:11:22:33:44:55|Flock-A1B2C3|-55|2462|WPA2
+aa:bb:cc:00:00:01|CoffeeShop|-50|2412|OPEN
